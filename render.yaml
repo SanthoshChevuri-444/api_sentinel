@@ -1,0 +1,23 @@
+databases:
+  - name: api-sentinel-db
+    databaseName: api_sentinel
+    user: api_sentinel_user
+    plan: free
+
+services:
+  - type: web
+    name: api-sentinel-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm --prefix Backend install && npx prisma generate && npx prisma migrate deploy
+    startCommand: node Backend/src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: api-sentinel-db
+          property: connectionString
